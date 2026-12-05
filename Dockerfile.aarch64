@@ -35,7 +35,8 @@ RUN \
     php85-xml \
     php85-xmlwriter \
     php85-zip \
-    php85-zlib && \
+    php85-zlib \
+    setpriv && \
   echo "**** configure nginx ****" && \
   echo 'fastcgi_param  HTTP_PROXY         ""; # https://httpoxy.org/' >> \
     /etc/nginx/fastcgi_params && \
