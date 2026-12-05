@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM ghcr.io/linuxserver/baseimage-alpine:3.24
+FROM ghcr.io/linuxserver/baseimage-alpine:3.25
 
 # set version label
 ARG BUILD_DATE
@@ -55,9 +55,9 @@ RUN \
   echo "**** configure php ****" && \
   sed -i "s#;error_log = log/php85/error.log.*#error_log = /config/log/php/error.log#g" \
     /etc/php85/php-fpm.conf && \
-  sed -i "s#user = nobody.*#user = abc#g" \
+  sed -i "/user = nobody/d" \
     /etc/php85/php-fpm.d/www.conf && \
-  sed -i "s#group = nobody.*#group = abc#g" \
+  sed -i "/group = nobody/d" \
     /etc/php85/php-fpm.d/www.conf && \
   echo "**** add run paths to php runtime config ****" && \
   grep -qxF 'include=/config/php/*.conf' /etc/php85/php-fpm.conf || echo 'include=/config/php/*.conf' >> /etc/php85/php-fpm.conf && \

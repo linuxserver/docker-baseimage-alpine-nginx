@@ -13,4 +13,11 @@ if pgrep -f "[n]ginx:" >/dev/null; then
     sleep 1
 fi
 
-exec /usr/sbin/nginx -e stderr
+if [[ -z ${LSIO_NON_ROOT_USER} ]]; then
+    chown abc:abc /run/nginx
+    exec \
+        s6-setuidgid abc /usr/sbin/nginx -e stderr
+else
+    exec \
+        /usr/sbin/nginx -e stderr
+fi
