@@ -2,5 +2,7 @@
 # shellcheck shell=bash
 
 # update nginx pid path & remove user directive - migration from pre-3.25
-sed -i -E "s|pid /run/nginx.pid;|pid /run/nginx/nginx.pid;|" /config/nginx/nginx.conf
-sed -i -E "/user abc;/d" /config/nginx/nginx.conf
+if [[ -f /config/nginx/nginx.conf ]]; then
+  sed -i -E "s|pid /run/nginx.pid;|pid /run/nginx/nginx.pid;|" /config/nginx/nginx.conf
+  sed -i -E "/user abc;/d" /config/nginx/nginx.conf
+fi
