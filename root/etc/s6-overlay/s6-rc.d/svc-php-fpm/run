@@ -1,4 +1,11 @@
 #!/usr/bin/with-contenv bash
 # shellcheck shell=bash
 
-exec /usr/sbin/php-fpm85 -F
+if [[ -z ${LSIO_NON_ROOT_USER} ]]; then
+    s6-svperms -O "$(id -gn abc)" /run/service/svc-php-fpm
+    exec \
+        s6-setuidgid abc /usr/sbin/php-fpm85 -F
+else
+    exec \
+        /usr/sbin/php-fpm85 -F
+fi

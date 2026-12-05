@@ -3,6 +3,7 @@
 
 # make folders
 mkdir -p \
+    /run/nginx \
     /config/{keys,php,www} \
     /config/log/{nginx,php} \
     /config/nginx/site-confs \
