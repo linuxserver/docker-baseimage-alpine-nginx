@@ -13,4 +13,29 @@ if pgrep -f "[n]ginx:" >/dev/null; then
     sleep 1
 fi
 
-exec /usr/sbin/nginx -e stderr
+SETPRIV=(setpriv --reuid=abc --regid=abc --init-groups --inh-caps=+net_bind_service --ambient-caps=+net_bind_service)
+UNPRIV_PORT_START=$(cat /proc/sys/net/ipv4/ip_unprivileged_port_start)
+NGINX_LISTEN_PORTS=$(grep -Po '^listen (\[::\]:|\d+\.\d+\.\d+\.\d+:)?\K(\d+)' /config/nginx/site-confs/default.conf | sort -h | uniq | head -1)
+
+if [[ -z ${LSIO_NON_ROOT_USER} ]] && [[ ${UNPRIV_PORT_START} -le ${NGINX_LISTEN_PORTS} ]]; then
+    s6-svperms -O "$(id -gn abc)" /run/service/svc-nginx
+    lsiown -R abc:abc /run/nginx
+    find /config/log/nginx -maxdepth 1 -type f -name '*.log' -exec lsiown abc:abc {} +
+    find /tmp -maxdepth 1 -type d -name 'nginx*' -exec lsiown abc:abc {} +
+    exec \
+        s6-setuidgid abc /usr/sbin/nginx -e stderr
+elif [[ -z ${LSIO_NON_ROOT_USER} ]] && "${SETPRIV[@]}" true 2>/dev/null; then
+    s6-svperms -O "$(id -gn abc)" /run/service/svc-nginx
+    lsiown -R abc:abc /run/nginx
+    find /config/log/nginx -maxdepth 1 -type f -name '*.log' -exec lsiown abc:abc {} +
+    find /tmp -maxdepth 1 -type d -name 'nginx*' -exec lsiown abc:abc {} +
+    exec \
+        "${SETPRIV[@]}" /usr/sbin/nginx -e stderr
+elif [[ -n ${LSIO_NON_ROOT_USER} ]] && [[ ${UNPRIV_PORT_START} -le ${NGINX_LISTEN_PORTS} ]]; then
+    exec \
+        /usr/sbin/nginx -e stderr
+else
+    echo "**** nginx cannot bind privileged ports with host networking when running non-root ****"
+    echo "**** consider setting net.ipv4.ip_unprivileged_port_start=${NGINX_LISTEN_PORTS} ****"
+    sleep infinity
+fi
